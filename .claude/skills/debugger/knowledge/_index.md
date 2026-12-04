@@ -27,13 +27,13 @@ Match on what the user observed. When several match, read the earliest stage fir
 | File | Scope | Last updated |
 |------|-------|--------------|
 | [`booking-flow.md`](booking-flow.md) | End-to-end flow: checkout → check availability → pre-air-booker (optimization, loss limit) → book → post-air-booker → cancel-on-failure. The spine most investigations touch. | 2026-07-30 (seeded) |
-| [`optimizer.md`](optimizer.md) | How the optimizer/repricer forms and ranks contestants and can reroute a booking mid-checkout. Includes mistake classes, multi-ticket per-leg rules, and how to read `optimizer_logs`. | 2026-08-20 (PD Upgrade one-office) |
+| [`optimizer.md`](optimizer.md) | How the optimizer/repricer forms and ranks contestants and can reroute a booking mid-checkout. Includes mistake classes, multi-ticket per-leg rules, and how to read `optimizer_logs`. | 2026-12-04 (optimizer-log permalink) |
 | [`payments.md`](payments.md) | Payhub flow (Verify → 3DS → IssueCard → Sale → CancelCard), virtual cards paying suppliers, statement items / transactions. | 2026-11-04 (known traps; TF VCC fallback) |
 | [`content-sources.md`](content-sources.md) | Per-supplier / GDS behavior: offices / accounts, marketing vs operating carrier, LCC quirks, per-source `debug_logs` context hints. | 2026-11-04 (Aerohub fare rules; Navitaire check availability) |
 | [`search.md`](search.md) | Search submission → results page; content-source fan-out; search telemetry (which sources responded). | 2026-07-30 (seeded) |
 | [`ticketing.md`](ticketing.md) | Ticketer: `AirTicketRQ` to the GDS, Wenrix `ticket/issue-wenrix` path vs agent-queue flags, statement finalization, session close, and where issuance stalls. | 2026-08-13 (Wenrix queue) |
 | [`ancillaries.md`](ancillaries.md) | Baggage / ancillary optimization behavior and its data. | 2026-10-21 (multiticket baggage layout) |
-| [`observability.md`](observability.md) | Cross-cutting evidence map: for each subsystem, the Mongo log contexts, ClickHouse tables, MySQL tables, and Datadog surfaces to reach for. | 2026-07-30 (seeded) |
+| [`observability.md`](observability.md) | Cross-cutting evidence map: for each subsystem, the Mongo log contexts, ClickHouse tables, MySQL tables, and Datadog surfaces to reach for. | 2026-12-04 (optimizer-log permalink) |
 
 ## Maintenance
 

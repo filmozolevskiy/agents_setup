@@ -57,6 +57,32 @@ Before any Trello write — create, update, move, label, member change, comment,
 - Read-only steps (dedup search, `get_board_members`, fetching a card, `get_board_custom_fields`) need no approval — run them first so the proposal is complete.
 - Approval is per change. A new instruction is a new change; re-propose and wait again. Do not batch several unrelated writes behind one approval. A proposed split is one change.
 
+## Link verification (before every draft and every write)
+
+Every link in a card body or comment must open the thing it claims to show. Verify before you show a draft, before you send any write, and after the write. Fix what fails. Do not ship a dead or wrong link, and do not ask the user to test links for you.
+
+**Procedure**
+
+1. Extract every URL from the text you will send. On an edit, include the links already on the card (teammates may have added or changed them).
+2. Check each URL by its type (table below). You usually cannot open ResPro (it needs a sign-in), so verify by looking the id up in the source system.
+3. Fix each failure yourself, then check the fixed link again. If a link cannot be fixed (the log expired, the id is unknown), cut the link and the sentence that depends on it. Do not keep an unverified link.
+4. Add one line to the approval proposal: `Links checked: N. Fixed: M. Removed: K.` Name each fix in one short clause.
+5. After the write, read the card back (`get_card`) and check the saved links again. A save can change text.
+
+**Checks by link type**
+
+| Link | How to verify | Typical fix |
+|------|---------------|-------------|
+| Debug-log permalink `https://reservations.voyagesalacarte.ca/debug-logs/log-group/<transaction_id>#<log_id>` | The `_id` exists in `ota.debug_logs`, and its `transaction_id` equals the id in the path. | Wrong or mistyped `_id`: find the right one by `transaction_id` + `context`. |
+| Optimizer-log permalink `https://reservations.voyagesalacarte.ca/optimizer-logs/log-group/<search_id>#<log_id>` | The `_id` exists in `ota.optimizer_logs`, and its `transaction_id` equals the id in the path. | An optimizer log on the `debug-logs` path: change the path to `optimizer-logs`. The debug-log viewer lists debug logs only and the entry never loads. |
+| Either log link, meaning | The log's `context` is the step the sentence says it proves (search call, booker error, check availability). | Pick the entry that matches the sentence, or reword the sentence. |
+| ResPro page `.../booking/index/<booking_id>`, `.../optimizer/attempt/<attempt_id>` | The id exists (`ota.bookings.id`, `ota.optimizer_attempts.id`). Use the URL shapes in memory and the db-docs. | Build the link from the verified id. |
+| Trello card `https://trello.com/c/<shortLink>` | `get_card` returns the card, and the title matches the link text. | Take the `shortUrl` from the tool result. |
+| GitHub PR / commit | `gh pr view` / `gh api` resolves it. | Use the URL the tool returns. |
+| Datadog, Looker, Notion, other | Use only a URL that a tool returned. Do not build one by hand. | Re-run the tool and paste its URL. |
+
+Log retention is limited. A log that existed when you investigated can expire before the card is read, so check again when you write.
+
 ## Readability review (last step before showing a draft)
 
 After the draft is complete and before you post it for approval, re-read it once as a new reader would. Fix every problem, then show the fixed version. Do not mention the review in chat unless you changed the substance.
@@ -86,8 +112,8 @@ Do not create `(Investigation Pending)` cards or `* DoD1: _TO BE DONE_`. Excepti
 ## MCP workflow (minimal)
 
 1. `set_active_board` with `61d5cf784c6396541499e7ce`.
-2. **New card:** meet the investigation bar. Decide the split per [`references/split_and_group.md`](references/split_and_group.md). Run the dedup pass per [`references/dedup.md`](references/dedup.md). Only if not duplicate: draft the body (the four mandatory `⊙` sections — `Short description` + `Details` + `Visibility` + `Definition of Done` — plus any applicable optional sections + AI footer; template in [`references/card_anatomy.md`](references/card_anatomy.md)), run the [Readability review](#readability-review-last-step-before-showing-a-draft) and fix what it finds, then **show it for approval (see Approval gate)**. On a split, one proposal lists every sibling plus the Project option. On approval: `add_card_to_list` on Backlog with `name` per the title rule and optional `labels` (label IDs array). **`add_card_to_list` does not accept members** — immediately after creation, call `assign_member_to_card` for Filipp (delivery manager). Add the QA team (Maryna, Alexander) only when rule 3 below says so. Then set Project and backfill Similar/relevant per [`references/split_and_group.md`](references/split_and_group.md).
-3. **Edits:** draft the change, run the Readability review, **show it for approval**, then `update_card_details` / `move_card` / checklist tools. Do not use checklist tools on the native checklists named **QA Strategy** or **Post Deployment tracking** — `qa_strategy` owns those. `update_card_details` accepts `labels` but **not** members — use `assign_member_to_card` / `remove_member_from_card` for membership changes. Refresh the body to match current scope. Migrate legacy cards (`⊙ **Summary**` / `⊙ **Numbers/ quantity/ Examples:**`, or bare-`⊙` non-H3 headings) to the current layout unless the user asks to keep the old shape.
+2. **New card:** meet the investigation bar. Decide the split per [`references/split_and_group.md`](references/split_and_group.md). Run the dedup pass per [`references/dedup.md`](references/dedup.md). Only if not duplicate: draft the body (the four mandatory `⊙` sections — `Short description` + `Details` + `Visibility` + `Definition of Done` — plus any applicable optional sections + AI footer; template in [`references/card_anatomy.md`](references/card_anatomy.md)), run the [Link verification](#link-verification-before-every-draft-and-every-write) and fix what it finds, run the [Readability review](#readability-review-last-step-before-showing-a-draft) and fix what it finds, then **show it for approval (see Approval gate)**. After the write, read the card back and re-check its links. On a split, one proposal lists every sibling plus the Project option. On approval: `add_card_to_list` on Backlog with `name` per the title rule and optional `labels` (label IDs array). **`add_card_to_list` does not accept members** — immediately after creation, call `assign_member_to_card` for Filipp (delivery manager). Add the QA team (Maryna, Alexander) only when rule 3 below says so. Then set Project and backfill Similar/relevant per [`references/split_and_group.md`](references/split_and_group.md).
+3. **Edits:** draft the change, run the Link verification (all links in the new text, plus the links already on the card), run the Readability review, **show it for approval**, then `update_card_details` / `move_card` / checklist tools. Do not use checklist tools on the native checklists named **QA Strategy** or **Post Deployment tracking** — `qa_strategy` owns those. `update_card_details` accepts `labels` but **not** members — use `assign_member_to_card` / `remove_member_from_card` for membership changes. Refresh the body to match current scope. Migrate legacy cards (`⊙ **Summary**` / `⊙ **Numbers/ quantity/ Examples:**`, or bare-`⊙` non-H3 headings) to the current layout unless the user asks to keep the old shape.
 4. **Schema check before any write.** If a write tool returns an empty `idLabels` / `idMembers` array, or silently drops a parameter you passed, the parameter name was wrong for that tool. Load the tool's schema with ToolSearch and retry with the correct shape — do **not** keep retrying the same call hoping the field name works this time.
 5. **Layout references:** [#2679](https://trello.com/c/tHozrWW3/2679-dtt-ndc-1348-invalidageforpaxtype-age-vs-ptc) (lean lead + evidence), [#2746](https://trello.com/c/Nfg1JVNy) (trend / breakdown table).
 
@@ -130,6 +156,7 @@ These two sit after Definition of Done on a card that already has them. When thi
 5. **Dedup pass before create** — see [`references/dedup.md`](references/dedup.md). No exceptions. Siblings in a planned split are not duplicates of each other.
 6. **Debuggable CTE / leading `$match`** — every aggregation or example query on a card has the slice in one named place so the outer statement is swappable between count and examples without re-validating the filter. Never two separately-filtered queries (one for counts, one for examples) on the same card. Full rule + Shape A/B templates in [`references/card_anatomy.md`](references/card_anatomy.md#query-structure--always-debuggable-mandatory).
 7. **Split and group** — one card = one shippable outcome. Per-supplier cards only when each supplier needs its own change. Shared code stays one card. No parent cards. Group siblings with the Project custom field and Similar/relevant links. See [`references/split_and_group.md`](references/split_and_group.md).
+8. **Verified links** — every link in a draft, edit, or comment is verified before you show it and again after the write, and every failure is fixed or cut. Procedure and per-type checks: [Link verification](#link-verification-before-every-draft-and-every-write). The approval proposal carries one line: `Links checked: N. Fixed: M. Removed: K.`
 
 ## Labels and Project
 
@@ -148,6 +175,8 @@ Pass the label IDs to `add_card_to_list` / `update_card_details`. Do not invent 
 ## What not to do
 
 - Do not show a draft (card, split, body rewrite, or comment) before the Readability review. It is always the last step before the approval proposal.
+- Do not show a draft or send a write before the Link verification. Do not ship a link you have not verified, and do not ask the user to test links for you.
+- Do not put an optimizer-log id on a `debug-logs` link, or a debug-log id on an `optimizer-logs` link. Check which collection holds the id.
 
 - Do not call any Trello write tool (`add_card_to_list`, `update_card_details`, `move_card`, `add_comment`, checklist / label / member tools, `archive_card`, `update_card_custom_field`) before showing the proposed change in the chat and getting the user's explicit approval. See [Approval gate](#approval-gate-every-card-write).
 - Do not batch several unrelated card writes behind one approval; a new instruction needs a fresh proposal. A sibling split is one proposal.

@@ -86,7 +86,7 @@ Swap `$group` for `{ $count: "n" }` to get the match count.
 ## Optimizer logs
 
 - `ota.optimizer_logs` joins to MySQL `optimizer_attempts.search_id` through `transaction_id`. Never scan it without a `transaction_id` and a `context` filter. It is a capped collection: old events may be missing, so say so when a date-bounded scan returns thin data.
-- Permalink: `https://reservations.voyagesalacarte.ca/debug-logs/log-group/<transaction_id>#<log_id>` (same path as `debug_logs`; `_id` is 24-char hex).
+- Permalink: `https://reservations.voyagesalacarte.ca/optimizer-logs/log-group/<transaction_id>#<log_id>` (`_id` is 24-char hex). Not the `debug-logs` path: that viewer lists `debug_logs` only, so an optimizer-log `_id` there never loads.
 - Payload shape varies by context. Some (unififi, pkfare) carry the body in top-level fields (`Request`, `Response`, `exception`, `packages`). Others carry `meta.*` placeholders; open the permalink to see the body.
 - Multi-ticket reprice evidence: contexts `{Source}::Reprice-original-operands`, `{source}-api[{ACCOUNT}] search`, `Reprice <type>+{ACCOUNT}+{visibility}`. `_scopes` shows `Reprice[master_N]` or `Reprice[slave_N]`, one set per leg.
 - MySQL: `optimizer_candidates` (~45M rows) and `optimizer_candidate_tags` (~42M rows) must always be bounded on `attempt_id` or a short `created_at` window. Join pattern: [`optimizer_join_pattern.md`](../../db_access/db-docs/mysql/optimizer_join_pattern.md).

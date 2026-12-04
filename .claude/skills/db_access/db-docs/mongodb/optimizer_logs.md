@@ -76,7 +76,7 @@ per-context table below for field names.
 ## Permalink URL shape
 
 ```
-https://reservations.voyagesalacarte.ca/debug-logs/log-group/<transaction_id>#<log_id>
+https://reservations.voyagesalacarte.ca/optimizer-logs/log-group/<transaction_id>#<log_id>
 ```
 
 - `<transaction_id>` — the same `transaction_id` on the document
@@ -84,8 +84,13 @@ https://reservations.voyagesalacarte.ca/debug-logs/log-group/<transaction_id>#<l
 - `<log_id>` — the document's `_id` as a 24-char hex string
 (`$toString` in aggregations).
 
-Same host family as `debug_logs` permalinks — the storefront exposes
-optimizer logs under the same `/debug-logs/log-group/` path.
+Same host as `debug_logs` permalinks, **different path**. Optimizer logs
+have their own viewer at `/optimizer-logs/log-group/`. The
+`/debug-logs/log-group/` viewer lists `debug_logs` only: an optimizer-log
+`_id` there never loads (spinner, entry missing from the list). Confirmed
+2026-12-01 on search `997b956b212a5266851d95aa9737a543`; the ResPro
+optimizer attempt page links to the optimizer-logs viewer with the same
+`search_id`. Check which collection holds an `_id` before you build the link.
 
 ## Per-content-source `context` hints
 
